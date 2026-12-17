@@ -21,7 +21,7 @@ Deepfake tespit platformunun Next.js 16 tabanlı kullanıcı arayüzü.
 
 ## Kurulum
 
-Node.js 22.12 veya üzerini ve npm kullan. [ASP.NET Core API](https://github.com/alikorogluts/DeepFake-.NET-WebAPI) ile [Python analiz servisi](https://github.com/alikorogluts/deepfake-python-worker) ayrı çalışır.
+Node.js 22.12 veya üzerini ve npm kullan. [ASP.NET Core API](https://github.com/alikorogluts/truvalens-api) ile [Python analiz servisi](https://github.com/alikorogluts/truvalens-worker) ayrı çalışır.
 
 Proje kökündeki `.env.local` dosyasına geliştirme API'sinin adresini ve API'deki `JWT_CLIENT_TOKEN` ile eşleşen istemci değerini ekle.
 
