@@ -1,6 +1,6 @@
-# DeepSecure — Frontend
+# TruvaLens · Web istemcisi
 
-Deepfake tespit platformunun Next.js 14 tabanlı kullanıcı arayüzü.
+Deepfake tespit platformunun Next.js 16 tabanlı kullanıcı arayüzü.
 
 ---
 
@@ -8,7 +8,7 @@ Deepfake tespit platformunun Next.js 14 tabanlı kullanıcı arayüzü.
 
 | Katman | Teknoloji |
 |---|---|
-| Framework | Next.js 14 (App Router) |
+| Framework | Next.js 16 (App Router) |
 | Dil | TypeScript |
 | Stil | Tailwind CSS + CSS Custom Properties |
 | Animasyon | Framer Motion |
@@ -21,76 +21,30 @@ Deepfake tespit platformunun Next.js 14 tabanlı kullanıcı arayüzü.
 
 ## Kurulum
 
-```bash
-# Bağımlılıkları yükle
-npm install
+Node.js 22.12 veya üzerini ve npm kullan. [ASP.NET Core API](https://github.com/alikorogluts/DeepFake-.NET-WebAPI) ile [Python analiz servisi](https://github.com/alikorogluts/deepfake-python-worker) ayrı çalışır.
 
-# Geliştirme sunucusunu başlat
-npm run dev
+Proje kökündeki `.env.local` dosyasına geliştirme API'sinin adresini ve API'deki `JWT_CLIENT_TOKEN` ile eşleşen istemci değerini ekle.
 
-# Production build
-npm run build && npm start
-```
-
-Ortam değişkenleri için `.env.local` dosyası oluştur:
-
-```env
+```dotenv
 NEXT_PUBLIC_API_URL=http://localhost:5000
+NEXT_PUBLIC_CLIENT_TOKEN=replace-with-local-client-id
 ```
 
----
+`NEXT_PUBLIC_` değerleri tarayıcıdan okunabilir. JWT imzalama anahtarını veya Supabase sunucu anahtarını bu dosyada istemciye açma. API'nin `ALLOWED_ORIGINS` ayarında geliştirme adresine izin ver.
 
-## Proje Yapısı
-
-```
-src/
-├── app/
-│   ├── layout.tsx                   # Root layout — font, toaster, auth guard
-│   ├── page.tsx                     # Ana sayfa (upload + geçmiş)
-│   └── analysis/
-│       └── [id]/
-│           └── page.tsx             # Analiz detay sayfası
-│
-├── components/
-│   ├── AuthWrapper.tsx              # Session guard
-│   ├── ImageUpload.tsx              # Dosya sürükle/bırak + yükleme
-│   ├── StatusPanel.tsx              # Analiz durumu göstergesi
-│   ├── AnalysisHistory.tsx          # Geçmiş analizler listesi
-│   │
-│   ├── home/
-│   │   ├── Navbar.tsx               # Üst navigasyon
-│   │   ├── Header.tsx               # Hero başlık
-│   │   └── BackgroundEffects.tsx    # Dekoratif arka plan
-│   │
-│   ├── analysis-detail/
-│   │   ├── DetailHeader.tsx         # Sticky breadcrumb + karar badge
-│   │   ├── ConfidenceCard.tsx       # CNN gauge + ELA/FFT çubukları
-│   │   ├── ExifCard.tsx             # EXIF metadata bulguları
-│   │   └── ImageLayersGrid.tsx      # 2×2 AI görüntü katmanları
-│   │
-│   └── ui/
-│       ├── GaugeChart.tsx           # SVG radial gauge
-│       ├── ScoreBar.tsx             # Yatay skor çubuğu
-│       ├── SectionTitle.tsx         # Kart başlık atom
-│       └── Lightbox.tsx             # Tam ekran görsel görüntüleyici
-│
-├── hooks/
-│   ├── useAuth.ts                   # Auth state yönetimi
-│   ├── useImageUpload.ts            # Dosya seçme + upload mantığı
-│   ├── useAnalysis.ts               # Aktif analiz state
-│   └── useAnalysisHistory.ts        # Geçmiş analizleri çekme
-│
-├── services/
-│   └── analysis.service.ts          # API çağrıları
-│
-├── types/
-│   └── analysis.types.ts            # TypeScript tip tanımları
-│
-└── app/
-    └── globals.css                  # Design token sistemi
+```sh
+npm ci
+npm run dev
 ```
 
----
+[Uygulamayı aç](http://localhost:3000). Örnek bir görsel yükle ve geçmiş listesinden aynı analizin detayına dön. Üretim derlemesi için `npm run lint` ve `npm run build` çalıştır.
+
+## Proje yapısı
+
+- [Ana sayfa](app/page.tsx) yükleme ve geçmiş bileşenlerini bir araya getirir.
+- [Hook'lar](hooks) yükleme, yeniden deneme ve sonuç sorgulamayı yönetir.
+- [Axios yapılandırması](lib/axios.ts) istek adresini, çerezleri ve istemci başlıklarını ayarlar.
+- [Tipler](types/analysis.types.ts) analiz yanıtlarının alanlarını tanımlar.
 
 ## Design Token Sistemi
 
@@ -180,62 +134,23 @@ Belirli bir analizin tüm bulgularını gösteren rapor sayfası.
 
 **Bileşimler:**
 - `DetailHeader` — breadcrumb + final verdict
-- `ConfidenceCard` — CNN skoru, ELA, FFT
+- `ConfidenceCard` — Model skoru, ELA, FFT
 - `ExifCard` — metadata bulguları
 - `ImageLayersGrid` — 4 AI katman görseli
 
 ---
 
-## API Entegrasyonu
+## API entegrasyonu
 
-`src/services/analysis.service.ts` dosyası backend ile iletişimi yönetir:
+[Kimlik servisi](services/auth.service.ts) oturumu `/api/v1/auth` üzerinden yönetir. [Analiz servisi](services/analysis.service.ts) aşağıdaki işlemleri sağlar.
 
-```typescript
-// Görsel yükleme
-AnalysisService.upload(formData, onProgress)
-  → Promise<{ analysisId: string }>
+| Metot | İstek |
+| --- | --- |
+| `upload` | `POST /api/v1/analyses` |
+| `getResult` | `GET /api/v1/analyses/{id}` |
+| `getHistoryPage`, `getHistory` | `GET /api/v1/analyses` |
 
-// Analiz durumu
-AnalysisService.getStatus(id)
-  → Promise<{ status: AnalysisStatus }>
-
-// Analiz sonucu
-AnalysisService.getDetail(id)
-  → Promise<AnalysisDetailDto>
-
-// Geçmiş listesi
-AnalysisService.getHistory()
-  → Promise<HistoryItemDto[]>
-```
-
-### Tipler
-
-```typescript
-type AnalysisStatus = 'Pending' | 'Processing' | 'Completed' | 'Failed';
-
-interface HistoryItemDto {
-  analysisId: string;
-  createdAt: string;
-  isDeepfake: boolean;
-  cnnConfidence: number;
-  thumbnailPath: string;
-}
-
-interface AnalysisDetailDto {
-  analysisId: string;
-  isDeepfake: boolean;
-  cnnConfidence: number;
-  elaScore: number | null;
-  fftAnomalyScore: number | null;
-  originalImagePath: string;
-  gradcamImagePath: string;
-  elaImagePath: string;
-  fftImagePath: string;
-  exifAnalysis: ExifAnalysis;
-}
-```
-
----
+`gradcamImagePath` alanındaki mevcut katman basit bir görsel bindirmedir. Modelin hangi bölgelere odaklandığını göstermez.
 
 ## Light / Dark Mode
 
