@@ -4,6 +4,15 @@ Deepfake tespit platformunun Next.js 16 tabanlı kullanıcı arayüzü.
 
 ---
 
+```mermaid
+flowchart LR
+    A[Görsel seç] --> B[Yükle]
+    B --> C[Analizi izle]
+    C -->|Tamamlandı| D[Raporu aç]
+    C -->|Başarısız| E[Yeniden dene]
+    E --> B
+```
+
 ## Teknoloji Yığını
 
 | Katman | Teknoloji |
