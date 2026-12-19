@@ -1,187 +1,188 @@
-# TruvaLens · Web istemcisi
+# TruvaLens · Web Client
 
-Deepfake tespit platformunun Next.js 16 tabanlı kullanıcı arayüzü.
+TruvaLens is the Next.js 16 user interface for the deepfake image detection platform. It enables image uploads, analysis status tracking, and access to previously generated analysis reports. The web client communicates with the independently hosted ASP.NET Core API and Python analysis worker.
 
----
+## Analysis workflow
 
 ```mermaid
 flowchart LR
-    A[Görsel seç] --> B[Yükle]
-    B --> C[Analizi izle]
-    C -->|Tamamlandı| D[Raporu aç]
-    C -->|Başarısız| E[Yeniden dene]
+    A[Select image] --> B[Upload]
+    B --> C[Track analysis]
+    C -->|Completed| D[Open report]
+    C -->|Failed| E[Retry]
     E --> B
 ```
 
+## Application screenshot
 
-## Uygulama ekranı
+The actual home screen of the Next.js application running locally. An isolated test API returns an empty analysis history; this screenshot does not verify model inference or connectivity to the live API.
 
-Next.js uygulamasının yerel olarak çalıştırılmış gerçek ana ekranı. Yalıtılmış test API'si boş analiz geçmişi döndürür; bu görüntü model çıkarımının veya canlı API bağlantısının doğrulanması değildir.
+[![TruvaLens image upload and analysis history](docs/screenshots/analysis-home.jpg)](docs/screenshots/analysis-home.jpg)
 
-[![TruvaLens görsel yükleme ve analiz geçmişi](docs/screenshots/analysis-home.jpg)](docs/screenshots/analysis-home.jpg)
+## Technology stack
 
-## Teknoloji Yığını
-
-| Katman | Teknoloji |
-|---|---|
+| Layer | Technology |
+| --- | --- |
 | Framework | Next.js 16 (App Router) |
-| Dil | TypeScript |
-| Stil | Tailwind CSS + CSS Custom Properties |
-| Animasyon | Framer Motion |
-| İkonlar | Lucide React |
-| Bildirimler | Sonner |
-| Görsel yükleme | react-dropzone |
+| Language | TypeScript |
+| Styling | Tailwind CSS + CSS Custom Properties |
+| Animation | Framer Motion |
+| Icons | Lucide React |
+| Notifications | Sonner |
+| Image upload | react-dropzone |
 | HTTP | Axios |
 
----
+## Local development
 
-## Kurulum
+Use Node.js 22.12 or later and npm. The [ASP.NET Core API](https://github.com/alikorogluts/truvalens-api) and [Python analysis worker](https://github.com/alikorogluts/truvalens-worker) run separately.
 
-Node.js 22.12 veya üzerini ve npm kullan. [ASP.NET Core API](https://github.com/alikorogluts/truvalens-api) ile [Python analiz servisi](https://github.com/alikorogluts/truvalens-worker) ayrı çalışır.
-
-Proje kökündeki `.env.local` dosyasına geliştirme API'sinin adresini ve API'deki `JWT_CLIENT_TOKEN` ile eşleşen istemci değerini ekle.
+Add the development API URL and the client identifier matching the API's `JWT_CLIENT_TOKEN` to the `.env.local` file at the project root.
 
 ```dotenv
 NEXT_PUBLIC_API_URL=http://localhost:5000
 NEXT_PUBLIC_CLIENT_TOKEN=replace-with-local-client-id
 ```
 
-`NEXT_PUBLIC_` değerleri tarayıcıdan okunabilir. JWT imzalama anahtarını veya Supabase sunucu anahtarını bu dosyada istemciye açma. API'nin `ALLOWED_ORIGINS` ayarında geliştirme adresine izin ver.
+Values prefixed with `NEXT_PUBLIC_` are readable by the browser. Do not expose the JWT signing key or Supabase server key in this client-side file. Ensure the API's `ALLOWED_ORIGINS` configuration permits the development URL.
 
 ```sh
 npm ci
 npm run dev
 ```
 
-[Uygulamayı aç](http://localhost:3000). Örnek bir görsel yükle ve geçmiş listesinden aynı analizin detayına dön. Üretim derlemesi için `npm run lint` ve `npm run build` çalıştır.
+[Open the application](http://localhost:3000). Upload a sample image and revisit the details of the same analysis from the history list. Run `npm run lint` and `npm run build` to validate the production build.
 
-## Proje yapısı
+## Project structure
 
-- [Ana sayfa](app/page.tsx) yükleme ve geçmiş bileşenlerini bir araya getirir.
-- [Hook'lar](hooks) yükleme, yeniden deneme ve sonuç sorgulamayı yönetir.
-- [Axios yapılandırması](lib/axios.ts) istek adresini, çerezleri ve istemci başlıklarını ayarlar.
-- [Tipler](types/analysis.types.ts) analiz yanıtlarının alanlarını tanımlar.
+- The [home page](app/page.tsx) composes the upload and history components.
+- [Hooks](hooks) manage uploads, retries, and result polling.
+- The [Axios configuration](lib/axios.ts) defines the request URL, cookies, and client headers.
+- [Types](types/analysis.types.ts) describe the fields returned by analysis responses.
 
-## Design Token Sistemi
+## Design token system
 
-Tüm renkler, boşluklar ve gölgeler `globals.css`'deki CSS custom property'ler üzerinden yönetilir. Light/dark mode `@media (prefers-color-scheme)` ile otomatik çalışır — JavaScript gerekmez.
+All colors, spacing, and shadows are managed through CSS custom properties in `globals.css`. Light and dark mode follow `@media (prefers-color-scheme)` automatically, without requiring JavaScript.
 
-### Renk Token'ları
+### Color tokens
 
 ```css
-/* Arka plan katmanları */
---bg-page      /* Sayfa arka planı */
---bg-card      /* Kart yüzeyi */
---bg-raised    /* Kart içi yükseltilmiş alan */
---bg-sunken    /* Çukur / inset alan */
+/* Background layers */
+--bg-page      /* Page background */
+--bg-card      /* Card surface */
+--bg-raised    /* Raised area inside cards */
+--bg-sunken    /* Recessed area */
 
-/* Sınırlar */
---border-dim     /* Çok hafif ayraç */
---border-base    /* Standart kart sınırı */
---border-bold    /* Vurgulu sınır */
---border-accent  /* Yeşil accent sınırı */
+/* Borders */
+--border-dim     /* Very subtle divider */
+--border-base    /* Standard card border */
+--border-bold    /* Emphasized border */
+--border-accent  /* Green accent border */
 
-/* Metin */
---t1   /* Başlık / vurgu */
---t2   /* Gövde / ikincil */
---t3   /* İpucu / devre dışı */
+/* Text */
+--t1   /* Heading / emphasis */
+--t2   /* Body / secondary */
+--t3   /* Hint / disabled */
 
-/* Semantik renkler */
+/* Semantic colors */
 --green / --green-soft
 --red   / --red-soft
 --yellow / --yellow-soft
 --blue  / --blue-soft
 ```
 
-### Radius Token'ları
+### Radius tokens
 
 ```css
---r1: 6px    /* Buton içi eleman */
---r2: 10px   /* Küçük kart/pill */
---r3: 16px   /* Orta kart */
---r4: 22px   /* Ana kart */
---r5: 30px   /* Upload alanı */
+--r1: 6px    /* Element inside a button */
+--r2: 10px   /* Small card / pill */
+--r3: 16px   /* Medium card */
+--r4: 22px   /* Main card */
+--r5: 30px   /* Upload area */
 ```
 
----
-
-## Mimari Prensipler
+## Architectural principles
 
 ### Single Responsibility
-Her bileşen tek bir iş yapar:
 
-| Bileşen | Sorumluluk |
-|---|---|
-| `ImageUpload` | Dosya seçme ve yükleme |
-| `StatusPanel` | Durum gösterimi |
-| `GaugeChart` | Sadece radial gauge render |
-| `ScoreBar` | Sadece bar render |
-| `Lightbox` | Sadece fullscreen görsel |
-| `page.tsx` | State birleştirme ve layout |
+Each component has one focused responsibility.
+
+| Component | Responsibility |
+| --- | --- |
+| `ImageUpload` | File selection and upload |
+| `StatusPanel` | Status presentation |
+| `GaugeChart` | Radial gauge rendering only |
+| `ScoreBar` | Bar rendering only |
+| `Lightbox` | Full-screen image presentation only |
+| `page.tsx` | State composition and layout |
 
 ### Atomic Design
-```
+
+```text
 atoms       → GaugeChart, ScoreBar, SectionTitle, Lightbox
 molecules   → ConfidenceCard, ExifCard, ImageLayersGrid, StatusPanel
 organisms   → AnalysisHistory, ImageUpload
 templates   → DetailHeader + layout composition
-pages       → page.tsx (sadece state + composition)
+pages       → page.tsx (state + composition only)
 ```
 
-### CSS Token Katmanı
-Bileşenler hard-coded renk kullanmaz. Tüm renkler `var(--token)` üzerinden gelir — bu sayede dark/light mod otomatik çalışır ve tema değişikliği tek dosyadan yapılabilir.
+### CSS token layer
 
----
+Components do not use hard-coded colors. All colors are resolved through `var(--token)`. This enables automatic light and dark themes and allows theme changes to be managed centrally in one file.
 
-## Sayfalar
+## Pages
 
-### `/` — Ana Sayfa
-Kullanıcının görsel yükleyebildiği ve geçmiş analizlerini gördüğü ana ekran.
+### `/` — Home page
 
-**Akış:**
-1. Kullanıcı görsel seçer veya sürükler
-2. `ImageUpload` → `useImageUpload` hook → `AnalysisService.upload()`
-3. Upload tamamlanınca `onUploadSuccess(id)` tetiklenir
-4. `StatusPanel` analiz durumunu polling ile takip eder
-5. `Completed` durumunda `AnalysisHistory` yenilenir
+The main interface where users upload images and view the history of their analyses.
 
-### `/analysis/[id]` — Analiz Detayı
-Belirli bir analizin tüm bulgularını gösteren rapor sayfası.
+**Workflow:**
 
-**Bileşimler:**
-- `DetailHeader` — breadcrumb + final verdict
-- `ConfidenceCard` — Model skoru, ELA, FFT
-- `ExifCard` — metadata bulguları
-- `ImageLayersGrid` — 4 AI katman görseli
+1. The user selects or drags an image.
+2. `ImageUpload` → `useImageUpload` hook → `AnalysisService.upload()`.
+3. When the upload completes, `onUploadSuccess(id)` is triggered.
+4. `StatusPanel` polls the analysis status.
+5. Once the status reaches `Completed`, `AnalysisHistory` refreshes.
 
----
+### `/analysis/[id]` — Analysis details
 
-## API entegrasyonu
+A report page showing all findings for a specific analysis.
 
-[Kimlik servisi](services/auth.service.ts) oturumu `/api/v1/auth` üzerinden yönetir. [Analiz servisi](services/analysis.service.ts) aşağıdaki işlemleri sağlar.
+**Composition:**
 
-| Metot | İstek |
+- `DetailHeader` — breadcrumb and final verdict.
+- `ConfidenceCard` — model score, ELA, and FFT.
+- `ExifCard` — metadata findings.
+- `ImageLayersGrid` — four analysis layer images.
+
+## API integration
+
+The [authentication service](services/auth.service.ts) manages the session through `/api/v1/auth`. The [analysis service](services/analysis.service.ts) supports the following operations.
+
+| Method | Request |
 | --- | --- |
 | `upload` | `POST /api/v1/analyses` |
 | `getResult` | `GET /api/v1/analyses/{id}` |
 | `getHistoryPage`, `getHistory` | `GET /api/v1/analyses` |
 
-`gradcamImagePath` alanındaki mevcut katman basit bir görsel bindirmedir. Modelin hangi bölgelere odaklandığını göstermez.
+The current layer stored in `gradcamImagePath` is a simple image overlay. It does not demonstrate which regions the model focuses on, and should not be described as model attribution.
 
-## Light / Dark Mode
+## Light / dark mode
 
-Sistem tercihi otomatik algılanır (`prefers-color-scheme`). Kullanıcı toggle'ına gerek yoktur.
+System preferences are detected automatically through `prefers-color-scheme`, so no manual toggle is required.
 
-| Mod | Arka Plan | Kart | Metin |
-|---|---|---|---|
+| Mode | Background | Card | Text |
+| --- | --- | --- | --- |
 | Dark | `#0a0a0a` | `#111111` | `#ededed` |
 | Light | `#eef0f5` | `#ffffff` | `#0e1117` |
 
----
+## Contributing
 
-## Katkı
+1. Create a new branch from `main`: `git checkout -b feat/feature-name`.
+2. Implement the proposed changes.
+3. Run `npm run build` to check for errors.
+4. Open a pull request and explain the purpose of the changes.
 
-1. `main` branch'ten yeni branch aç: `git checkout -b feat/özellik-adı`
-2. Değişiklikleri yap
-3. `npm run build` ile hata kontrolü yap
-4. PR aç — açıklamada değişikliğin amacını belirt
+## Related repositories
+
+- [TruvaLens API](https://github.com/alikorogluts/truvalens-api) — asynchronous analysis orchestration and result storage.
+- [TruvaLens Worker](https://github.com/alikorogluts/truvalens-worker) — Python-based analysis processing.
