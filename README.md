@@ -13,6 +13,13 @@ flowchart LR
     E --> B
 ```
 
+
+## Uygulama ekranı
+
+Next.js uygulamasının yerel olarak çalıştırılmış gerçek ana ekranı. Yalıtılmış test API'si boş analiz geçmişi döndürür; bu görüntü model çıkarımının veya canlı API bağlantısının doğrulanması değildir.
+
+[![TruvaLens görsel yükleme ve analiz geçmişi](docs/screenshots/analysis-home.jpg)](docs/screenshots/analysis-home.jpg)
+
 ## Teknoloji Yığını
 
 | Katman | Teknoloji |
