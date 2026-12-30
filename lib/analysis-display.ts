@@ -5,7 +5,7 @@ export interface AnalysisDisplayInput {
 }
 
 const ANALYSIS_NOTE =
-  'Bu sonuç kesin kanıt değildir; model tahminidir. Görsel kalitesi, sıkıştırma, ışık ve yüz görünürlüğü sonucu etkileyebilir.';
+  'Modelin sınıf sırası henüz doğrulanmadı. Bu skor, görselin gerçek veya yapay olduğunu kanıtlamaz.';
 
 function clampPercent(value: number) {
   return Math.min(100, Math.max(0, value));
@@ -25,11 +25,11 @@ function getDeepfakeProbability(input: AnalysisDisplayInput) {
 }
 
 export function getDisplayResultLabel(input: AnalysisDisplayInput) {
-  return input.isDeepfake ? 'DEEPFAKE' : 'GERÇEK';
+  return input.isDeepfake ? 'SINIF 0' : 'SINIF 1';
 }
 
 export function getDisplayConfidenceLabel(input: AnalysisDisplayInput) {
-  return input.isDeepfake ? 'DEEPFAKE OLASILIĞI' : 'GERÇEKLİK GÜVENİ';
+  return input.isDeepfake ? 'SINIF 0 SKORU' : 'SINIF 1 SKORU';
 }
 
 export function getDisplayConfidenceValue(input: AnalysisDisplayInput) {
@@ -39,9 +39,5 @@ export function getDisplayConfidenceValue(input: AnalysisDisplayInput) {
 }
 
 export function getAnalysisExplanation(input: AnalysisDisplayInput) {
-  const mainText = input.isDeepfake
-    ? 'Model bu görselde yapay zeka üretimi veya manipülasyon izleri tespit etti. Bu nedenle sonuç DEEPFAKE olarak işaretlendi. Gösterilen oran, modelin deepfake tahminine olan güven seviyesini ifade eder.'
-    : 'Model bu görselin yapay zeka ile üretilmiş veya manipüle edilmiş olma ihtimalini düşük değerlendirdi. Bu nedenle sonuç GERÇEK olarak işaretlendi. Gösterilen oran, modelin görseli gerçek olarak sınıflandırırken sahip olduğu güven seviyesini ifade eder.';
-
-  return `${mainText} ${ANALYSIS_NOTE}`;
+  return `${getDisplayResultLabel(input)}: Kaydedilen model çıktısı. ${ANALYSIS_NOTE}`;
 }

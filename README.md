@@ -1,6 +1,6 @@
 # TruvaLens · Web Client
 
-TruvaLens is the Next.js 16 user interface for the deepfake image detection platform. It enables image uploads, analysis status tracking, and access to previously generated analysis reports. The web client communicates with the independently hosted ASP.NET Core API and Python analysis worker.
+TruvaLens is the Next.js 16 user interface for an AI-generated image detection graduation project. It enables image uploads, analysis status tracking, and access to previously generated analysis reports. The web client communicates with the independently hosted ASP.NET Core API and Python analysis worker.
 
 ## Analysis workflow
 
@@ -186,3 +186,7 @@ System preferences are detected automatically through `prefers-color-scheme`, so
 
 - [TruvaLens API](https://github.com/alikorogluts/truvalens-api) — asynchronous analysis orchestration and result storage.
 - [TruvaLens Worker](https://github.com/alikorogluts/truvalens-worker) — Python-based analysis processing.
+
+### Display checks
+
+Run `node --experimental-strip-types --test tests/analysis-display.test.mjs` with Node 22.12+ to check the neutral labels, percentage conversion and verification notice. These checks do not use a live model.
