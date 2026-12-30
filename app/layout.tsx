@@ -4,9 +4,9 @@ import AuthWrapper from '@/components/AuthWrapper';
 import { Toaster } from 'sonner';
 
 export const metadata: Metadata = {
-  title: 'TruvaLens | Deepfake Tespit Platformu',
+  title: 'TruvaLens | Yapay Görsel Analizi',
   description:
-    'Hibrit yapay zeka modelleriyle piksel düzeyinde deepfake analizi.',
+    'SwinV2 Tiny ile görsel sınıflandırma, ELA ve FFT analizi.',
 
   icons: {
     icon: [

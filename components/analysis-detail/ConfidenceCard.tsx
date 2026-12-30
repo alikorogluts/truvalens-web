@@ -18,7 +18,7 @@ interface ConfidenceCardProps {
   fftAnomalyScore?: number | null;
 }
 
-/** Single responsibility: CNN confidence gauge + ELA/FFT score bars */
+/** Single responsibility: Model confidence gauge + ELA/FFT score bars */
 export function ConfidenceCard({ cnnConfidence, isDeepfake, deepfakeProbability, elaScore, fftAnomalyScore }: ConfidenceCardProps) {
   const displayInput = { isDeepfake, deepfakeProbability, cnnConfidence };
   const pct = getDisplayConfidenceValue(displayInput);
@@ -27,7 +27,7 @@ export function ConfidenceCard({ cnnConfidence, isDeepfake, deepfakeProbability,
 
   return (
     <div className="card p-5">
-      <SectionTitle icon={Activity}>Güvenilirlik Skorları</SectionTitle>
+      <SectionTitle icon={Activity}>Model ve analiz skorları</SectionTitle>
 
       <div className="flex justify-center mb-4">
         <GaugeChart value={pct} label={confidenceLabel} variant={isDeepfake ? 'danger' : 'success'} />
@@ -42,14 +42,14 @@ export function ConfidenceCard({ cnnConfidence, isDeepfake, deepfakeProbability,
         {elaScore != null && (
           <ScoreBar label="ELA Anomali Skoru" value={elaScore} maxValue={5} fillColor="bg-amber-500"
             description="Görselin farklı bölgelerindeki JPEG sıkıştırma hatalarını ölçer."
-            lowNote="Sıkıştırma izleri tutarlı. Görsel düzenlenmemiş görünüyor."
-            highNote="Farklı sıkıştırma seviyeleri var. Bazı bölgeler sonradan eklenmiş olabilir." />
+            lowNote="Düşük sıkıştırma farkı."
+            highNote="Sıkıştırma farkı yüksek. Tek başına düzenleme kanıtı değildir." />
         )}
         {fftAnomalyScore != null && (
           <ScoreBar label="Frekans Anomalisi (FFT)" value={fftAnomalyScore} maxValue={1} fillColor="bg-violet-500"
-            description="Görseli frekans uzayına taşır. AI üretim araçları periyodik ızgara desenleri bırakır."
-            lowNote="Frekans dağılımı doğal. AI üretim izi görülmüyor."
-            highNote="Anormal periyodik desenler bulundu. Midjourney veya Stable Diffusion gibi bir araçla üretilmiş olabilir." />
+            description="Görseli frekans uzayına taşır. Periyodik desenleri görünür kılar."
+            lowNote="Düşük frekans anomali skoru."
+            highNote="Yüksek frekans anomali skoru. Üretim yöntemi buradan belirlenemez." />
         )}
       </div>
     </div>

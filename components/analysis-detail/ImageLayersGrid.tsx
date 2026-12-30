@@ -9,9 +9,9 @@ interface LightboxState { src: string; alt: string; }
 
 const LAYERS = [
   { key: 'original', title: 'Orijinal Görsel',        desc: 'Sisteme yüklenen kaynak görsel.' },
-  { key: 'gradcam',  title: 'Grad-CAM Isı Haritası',  desc: "Modelin sahte kararı verirken odaklandığı pikseller." },
-  { key: 'ela',      title: 'ELA Analizi',             desc: 'Sıkıştırma farklılıkları. Parlak bölgeler müdahaleye işaret eder.' },
-  { key: 'fft',      title: 'FFT Frekans Analizi',     desc: 'AI üretim araçlarının bıraktığı periyodik desenler.' },
+  { key: 'overlay',  title: 'Skor katmanı',  desc: "Renk tüm görsele uygulanır. Modelin odaklandığı bölgeleri göstermez." },
+  { key: 'ela',      title: 'ELA Analizi',             desc: 'Yeniden sıkıştırma sonrası oluşan farkları gösterir.' },
+  { key: 'fft',      title: 'FFT Frekans Analizi',     desc: 'Görseldeki frekans dağılımını gösterir.' },
 ];
 
 // ── Image with loading skeleton ───────────────────────────────────────────────

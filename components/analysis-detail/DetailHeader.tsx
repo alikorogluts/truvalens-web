@@ -71,7 +71,7 @@ export function DetailHeader({ isDeepfake }: { isDeepfake: boolean }) {
             <p className="text-[10px] uppercase tracking-widest" style={{ color: 'var(--t2)', fontFamily: 'var(--mono)' }}>Nihai Karar</p>
             <p className="text-sm font-extrabold leading-tight"
               style={{ color: isDeepfake ? 'var(--red)' : 'var(--green)' }}>
-              {isDeepfake ? 'DEEPFAKE TESPİT EDİLDİ' : 'GÖRSEL ORİJİNAL'}
+              {isDeepfake ? 'MODEL ÇIKTISI · SINIF 0' : 'MODEL ÇIKTISI · SINIF 1'}
             </p>
           </div>
         </div>

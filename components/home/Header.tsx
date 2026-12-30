@@ -2,7 +2,7 @@
 
 import { ShieldCheck } from 'lucide-react';
 
-const FEATURES = ['CNN + ELA Analizi', 'Grad-CAM Isı Haritası', 'EXIF Metadata'];
+const FEATURES = ['SwinV2 Tiny', 'ELA ve FFT', 'EXIF Metadata'];
 
 /** Single responsibility: hero heading for the home page */
 export default function Header() {
@@ -26,12 +26,12 @@ export default function Header() {
 
       {/* Title */}
       <h1 className="text-5xl md:text-6xl font-extrabold mb-4 heading-gradient" style={{ letterSpacing: '-0.03em' }}>
-        Deepfake Analiz<br />Platformu
+        Yapay Görsel<br />Analizi
       </h1>
 
       {/* Subtitle */}
       <p className="text-base max-w-sm mx-auto mb-7" style={{ color: 'var(--t2)', lineHeight: '1.7' }}>
-        Görsellerinizi yükleyin, hibrit AI modellerimiz piksel düzeyinde analiz etsin.
+        Bir görsel yükleyin. Model skorunu, sıkıştırma izlerini ve frekans dağılımını inceleyin.
       </p>
 
       {/* Feature list */}

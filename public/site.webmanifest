@@ -1,7 +1,7 @@
 {
   "name": "TruvaLens",
   "short_name": "TruvaLens",
-  "description": "Deepfake tespit platformu",
+  "description": "Yapay görsel analizi",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

@@ -118,7 +118,7 @@ function FileSelected({
             className="w-full py-2.5 rounded-[var(--r2)] text-sm font-semibold flex items-center justify-center gap-2 transition-opacity duration-150 hover:opacity-90 active:scale-[0.98]"
             style={{ background: 'var(--green)', color: '#fff', boxShadow: 'var(--sh-green)' }}>
             <ScanSearch className="w-4 h-4" />
-            Deepfake Analizini Başlat
+            Görseli Analiz Et
           </button>
         )
       )}
